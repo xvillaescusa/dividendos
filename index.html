@@ -2,597 +2,521 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Dividendos IBEX 35 · 2026</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>IBEX 35 · Dividendos</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root {
-  --bg: #0d0f14;
-  --surface: #14161d;
-  --surface2: #1c1f2a;
-  --border: rgba(255,255,255,0.07);
-  --border2: rgba(255,255,255,0.12);
-  --text: #e8eaf0;
-  --muted: #7a7f94;
-  --faint: #3a3f52;
-  --green: #22d48a;
-  --green-dim: rgba(34,212,138,0.12);
-  --green-mid: rgba(34,212,138,0.25);
-  --blue: #4fa3ff;
-  --blue-dim: rgba(79,163,255,0.12);
-  --amber: #f5a623;
-  --amber-dim: rgba(245,166,35,0.12);
-  --red: #ff6b6b;
-  --mono: 'JetBrains Mono', monospace;
-  --sans: 'Inter', sans-serif;
+:root{
+  --bg:#0d0f14;--surface:#16181f;--surface2:#1e2029;
+  --border:rgba(255,255,255,0.08);--border2:rgba(255,255,255,0.14);
+  --text:#f0f1f5;--muted:#6b7080;--faint:#2e323f;
+  --green:#1fd97f;--green-dim:rgba(31,217,127,0.11);--green-b:rgba(31,217,127,0.26);
+  --blue:#5b9cf6;--blue-dim:rgba(91,156,246,0.11);
+  --amber:#f0a429;--amber-dim:rgba(240,164,41,0.1);
+  --red:#f06060;--red-dim:rgba(240,96,96,0.1);
+  --sans:'Inter',system-ui,-apple-system,sans-serif;
 }
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-html { font-size: 14px; }
-body { background: var(--bg); color: var(--text); font-family: var(--sans); min-height: 100vh; }
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--sans);overflow-x:hidden}
+body{display:flex;flex-direction:column;max-width:430px;margin:0 auto;min-height:100dvh}
 
-/* NAV */
-nav {
-  display: flex; align-items: center; justify-content: space-between;
-  padding: 0 28px; height: 56px;
-  border-bottom: 1px solid var(--border);
-  background: var(--surface);
-  position: sticky; top: 0; z-index: 100;
+/* TOPBAR */
+.topbar{
+  padding:14px 16px 10px;
+  padding-top:max(14px,env(safe-area-inset-top));
+  background:var(--bg);border-bottom:1px solid var(--border);
+  position:sticky;top:0;z-index:100;
 }
-.nav-brand { display: flex; align-items: center; gap: 10px; }
-.nav-logo {
-  width: 28px; height: 28px; border-radius: 6px;
-  background: var(--green); display: flex; align-items: center; justify-content: center;
-  font-weight: 600; font-size: 13px; color: #0d0f14;
+.topbar-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.topbar-title{font-size:17px;font-weight:700;letter-spacing:-0.02em}
+.topbar-title em{font-style:normal;color:var(--green)}
+.topbar-sub{font-size:11px;color:var(--muted);margin-top:3px}
+.refresh-btn{
+  display:flex;align-items:center;gap:6px;
+  background:var(--green);color:#09110e;
+  border:none;border-radius:20px;
+  padding:7px 13px;font-size:12px;font-weight:700;
+  font-family:var(--sans);cursor:pointer;flex-shrink:0;
+  transition:opacity .15s;white-space:nowrap;
 }
-.nav-title { font-size: 14px; font-weight: 500; letter-spacing: -0.01em; }
-.nav-title span { color: var(--muted); font-weight: 400; }
-.nav-tabs { display: flex; gap: 2px; }
-.nav-tab {
-  padding: 6px 14px; border-radius: 6px; font-size: 13px; cursor: pointer;
-  color: var(--muted); border: none; background: transparent; font-family: var(--sans);
-  transition: background 0.15s, color 0.15s;
-}
-.nav-tab:hover { background: var(--surface2); color: var(--text); }
-.nav-tab.active { background: var(--surface2); color: var(--text); }
-.nav-meta { font-size: 11px; color: var(--muted); font-family: var(--mono); }
+.refresh-btn:active{opacity:.75}
+.refresh-btn:disabled{opacity:.35;cursor:default}
+.refresh-btn svg{flex-shrink:0}
+.refresh-btn.loading svg{animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
 
-/* MAIN */
-main { max-width: 1200px; margin: 0 auto; padding: 28px 20px 60px; }
+/* API KEY SETUP */
+.api-setup{
+  margin:10px 16px;padding:11px 13px;
+  background:var(--surface);border:1px solid var(--border2);
+  border-radius:10px;display:flex;flex-direction:column;gap:8px;
+}
+.api-setup-row{display:flex;gap:7px;align-items:center}
+.api-setup label{font-size:11px;color:var(--muted);white-space:nowrap;flex-shrink:0}
+.api-input{
+  flex:1;background:var(--surface2);border:1px solid var(--border);
+  color:var(--text);font-family:var(--sans);font-size:12px;
+  border-radius:8px;padding:7px 10px;outline:none;
+  letter-spacing:0.05em;min-width:0;
+}
+.api-input::placeholder{color:var(--faint);letter-spacing:normal}
+.api-input:focus{border-color:var(--green-b)}
+.api-hint{font-size:10px;color:var(--muted);line-height:1.5}
+.api-hint a{color:var(--blue);text-decoration:none}
+.api-save-btn{
+  background:var(--surface2);border:1px solid var(--border2);
+  color:var(--text);font-size:11px;font-weight:600;font-family:var(--sans);
+  padding:6px 11px;border-radius:7px;cursor:pointer;white-space:nowrap;flex-shrink:0;
+}
+.api-save-btn:active{opacity:.7}
 
-/* HERO */
-.hero { margin-bottom: 28px; }
-.hero-row { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 16px; margin-bottom: 20px; }
-.hero h1 { font-size: 26px; font-weight: 600; letter-spacing: -0.03em; line-height: 1.15; }
-.hero h1 em { font-style: normal; color: var(--green); }
-.hero-sub { font-size: 13px; color: var(--muted); margin-top: 5px; }
-.update-badge {
-  font-size: 11px; font-family: var(--mono); color: var(--green);
-  background: var(--green-dim); border: 1px solid var(--green-mid);
-  padding: 4px 10px; border-radius: 20px; white-space: nowrap;
+/* STATUS TOAST */
+.toast{
+  margin:0 16px 8px;padding:8px 12px;border-radius:8px;
+  font-size:11px;display:flex;align-items:center;gap:7px;
+  transition:all .2s;
 }
+.toast.hidden{display:none}
+.toast.loading{background:var(--amber-dim);color:var(--amber);border:1px solid rgba(240,164,41,.2)}
+.toast.done{background:var(--green-dim);color:var(--green);border:1px solid var(--green-b)}
+.toast.error{background:var(--red-dim);color:var(--red);border:1px solid rgba(240,96,96,.2)}
+.tspin{width:11px;height:11px;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;animation:spin .6s linear infinite;flex-shrink:0}
 
-/* STAT CARDS */
-.stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px,1fr)); gap: 10px; margin-bottom: 24px; }
-.stat-card {
-  background: var(--surface); border: 1px solid var(--border);
-  border-radius: 10px; padding: 14px 16px;
+/* SEARCH */
+.searchbar{padding:8px 16px;border-bottom:1px solid var(--border)}
+.search-input{
+  width:100%;background:var(--surface2);border:1px solid var(--border);
+  color:var(--text);font-family:var(--sans);font-size:15px;
+  border-radius:10px;padding:9px 12px;outline:none;-webkit-appearance:none;
 }
-.stat-card .s-lbl { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 6px; }
-.stat-card .s-val { font-size: 22px; font-weight: 600; font-family: var(--mono); letter-spacing: -0.02em; }
-.stat-card .s-sub { font-size: 11px; color: var(--muted); margin-top: 3px; }
-.s-green { color: var(--green); }
-.s-blue  { color: var(--blue); }
-.s-amber { color: var(--amber); }
+.search-input::placeholder{color:var(--muted)}
+.search-input:focus{border-color:var(--green-b)}
 
-/* CONTROLS */
-.controls {
-  display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; align-items: center;
-}
-.search-wrap { position: relative; flex: 1; min-width: 200px; }
-.search-wrap svg { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); opacity: 0.35; pointer-events: none; }
-input[type=text], select {
-  background: var(--surface); border: 1px solid var(--border2);
-  color: var(--text); font-family: var(--sans); font-size: 13px;
-  border-radius: 8px; padding: 8px 12px; outline: none;
-  transition: border-color 0.15s;
-}
-input[type=text] { width: 100%; padding-left: 34px; }
-input[type=text]:focus, select:focus { border-color: rgba(34,212,138,0.4); }
-select { cursor: pointer; padding-right: 28px; appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%237a7f94' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-  background-repeat: no-repeat; background-position: right 8px center;
-}
-.filter-btn {
-  padding: 8px 14px; background: var(--surface); border: 1px solid var(--border2);
-  color: var(--muted); border-radius: 8px; font-size: 12px; cursor: pointer;
-  font-family: var(--sans); transition: all 0.15s; white-space: nowrap;
-}
-.filter-btn:hover { border-color: var(--border2); color: var(--text); background: var(--surface2); }
-.filter-btn.on { border-color: rgba(34,212,138,0.4); color: var(--green); background: var(--green-dim); }
+/* STATS */
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);background:var(--border);gap:1px;border-bottom:1px solid var(--border)}
+.stat-cell{background:var(--bg);padding:9px 0;text-align:center}
+.stat-cell .sv{font-size:17px;font-weight:700;letter-spacing:-0.02em}
+.stat-cell .sl{font-size:9px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-top:2px}
 
-/* LEGEND */
-.legend { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 14px; font-size: 11px; color: var(--muted); }
-.leg { display: flex; align-items: center; gap: 5px; }
-.leg-line { width: 16px; height: 3px; border-radius: 2px; }
+/* FILTERS */
+.filters{display:flex;gap:6px;padding:9px 16px;overflow-x:auto;border-bottom:1px solid var(--border);scrollbar-width:none}
+.filters::-webkit-scrollbar{display:none}
+.chip{padding:5px 11px;border-radius:20px;font-size:12px;font-weight:500;border:1px solid var(--border);color:var(--muted);background:var(--surface);white-space:nowrap;cursor:pointer;flex-shrink:0;transition:all .15s}
+.chip.active{background:var(--green-dim);color:var(--green);border-color:var(--green-b)}
 
-/* TABLE */
-.tbl-wrap { overflow-x: auto; border-radius: 10px; border: 1px solid var(--border); }
-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-thead th {
-  background: var(--surface); color: var(--muted);
-  font-size: 10px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.07em;
-  padding: 10px 14px; text-align: left; white-space: nowrap;
-  border-bottom: 1px solid var(--border); cursor: pointer; user-select: none;
-  position: sticky; top: 56px;
-}
-thead th.r { text-align: right; }
-thead th:hover { color: var(--text); }
-thead th.active { color: var(--green); }
-.sort-ico { margin-left: 3px; opacity: 0.4; font-size: 10px; }
-thead th.active .sort-ico { opacity: 1; }
-tbody tr { border-bottom: 1px solid var(--border); transition: background 0.1s; }
-tbody tr:last-child { border-bottom: none; }
-tbody tr:hover { background: var(--surface2); }
-tbody tr.confirmed { border-left: 2px solid var(--green); }
-tbody tr.estimated { border-left: 2px solid var(--blue); }
-tbody td { padding: 10px 14px; vertical-align: middle; }
-tbody td.r { text-align: right; }
-.co-name { font-weight: 500; font-size: 13px; }
-.co-sub { font-size: 10px; color: var(--muted); margin-top: 2px; }
-.sec-badge {
-  display: inline-block; font-size: 9px; padding: 2px 6px; border-radius: 4px;
-  font-weight: 500; letter-spacing: 0.03em; white-space: nowrap;
-}
-.amt-cell { font-family: var(--mono); font-size: 12px; }
-.date-cell { font-family: var(--mono); font-size: 11px; color: var(--muted); white-space: nowrap; }
-.date-cell.soon { color: var(--amber); }
-.date-cell.past { opacity: 0.45; }
-.st-badge {
-  font-size: 9px; padding: 2px 6px; border-radius: 4px; white-space: nowrap;
-  font-weight: 500; letter-spacing: 0.02em;
-}
-.st-conf { background: var(--green-dim); color: var(--green); }
-.st-est  { background: var(--blue-dim);  color: var(--blue);  }
-.rpd-wrap { display: flex; align-items: center; gap: 8px; justify-content: flex-end; }
-.bar-track { width: 64px; height: 4px; background: var(--surface2); border-radius: 2px; overflow: hidden; flex-shrink: 0; }
-.bar-fill { height: 100%; border-radius: 2px; }
-.rpd-val { font-family: var(--mono); font-size: 12px; min-width: 44px; text-align: right; font-weight: 500; }
-.rpd-high { color: var(--green); }
-.rpd-mid  { color: var(--blue); }
-.rpd-low  { color: var(--muted); }
-.rpd-none { color: var(--faint); font-style: italic; font-family: var(--sans); }
-.no-res { text-align: center; padding: 40px; color: var(--muted); font-size: 13px; }
-.idx-cell { font-size: 10px; color: var(--faint); font-family: var(--mono); }
+/* SORT */
+.sortbar{display:flex;align-items:center;padding:7px 16px;gap:7px;border-bottom:1px solid var(--border)}
+.sortbar span{font-size:11px;color:var(--muted);flex-shrink:0}
+.sort-btn{font-size:11px;padding:4px 9px;border-radius:6px;border:1px solid var(--border);background:var(--surface);color:var(--muted);cursor:pointer;font-family:var(--sans);flex-shrink:0;transition:all .15s}
+.sort-btn.active{background:var(--surface2);color:var(--text);border-color:var(--border2)}
 
-/* CHART SECTION */
-.chart-section { margin-top: 40px; }
-.section-title { font-size: 13px; font-weight: 500; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
-.section-title::after { content:''; flex:1; height:1px; background: var(--border); }
-.chart-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-@media(max-width:680px){ .chart-grid { grid-template-columns: 1fr; } }
-.chart-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 18px; }
-.chart-card h3 { font-size: 12px; color: var(--muted); font-weight: 500; margin-bottom: 14px; text-transform: uppercase; letter-spacing: 0.06em; }
+/* COUNT */
+.count-bar{padding:5px 16px;font-size:11px;color:var(--muted);border-bottom:1px solid var(--border);background:var(--surface)}
 
-/* CALENDAR VIEW */
-.cal-section { margin-top: 40px; }
-.cal-grid { display: flex; flex-direction: column; gap: 0; }
-.month-block { border-left: 1px solid var(--border); margin-left: 14px; padding-left: 18px; margin-bottom: 24px; position: relative; }
-.month-dot { position: absolute; left: -5px; top: 2px; width: 9px; height: 9px; border-radius: 50%; background: var(--faint); }
-.month-current .month-dot { background: var(--green); }
-.month-past { opacity: 0.45; }
-.month-lbl { font-size: 10px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin-bottom: 10px; }
-.month-current .month-lbl { color: var(--green); }
-.cal-cards { display: flex; flex-direction: column; gap: 5px; }
-.cal-card {
-  display: grid; grid-template-columns: 60px 150px 1fr auto auto;
-  align-items: center; gap: 10px;
-  background: var(--surface); border: 1px solid var(--border);
-  border-radius: 8px; padding: 8px 12px; font-size: 12px;
-}
-.cal-card.confirmed { border-left: 2px solid var(--green); }
-.cal-card.estimated { border-left: 2px solid var(--blue); }
-.cal-date { font-family: var(--mono); font-size: 11px; color: var(--muted); }
-.cal-co { font-weight: 500; }
-.cal-desc { font-size: 11px; color: var(--muted); }
-.cal-amt { font-family: var(--mono); font-size: 11px; text-align: right; white-space: nowrap; }
-@media(max-width:600px){.cal-card{grid-template-columns:55px 1fr auto}.cal-desc{display:none}}
+/* LIST */
+.list{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.row{display:flex;align-items:center;padding:11px 16px;border-bottom:1px solid var(--border);gap:10px}
+.row:active{background:var(--surface2)}
+.row-left{flex:1;min-width:0}
+.row-company{font-size:14px;font-weight:600;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row-meta{display:flex;align-items:center;gap:6px;margin-top:3px;flex-wrap:wrap}
+.row-date{font-size:11px;color:var(--muted)}
+.row-date.soon{color:var(--amber)}
+.row-date.past{opacity:.45}
+.row-div{font-size:11px;color:var(--muted)}
+.row-right{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0}
+.rpd{font-size:17px;font-weight:700;letter-spacing:-.02em}
+.rpd.high{color:var(--green)}.rpd.mid{color:var(--blue)}.rpd.low{color:var(--muted)}.rpd.none{font-size:13px;font-weight:400;color:var(--muted)}
+.badge-row{display:flex;gap:4px}
+.b-conf{font-size:9px;padding:2px 5px;border-radius:4px;font-weight:600;background:var(--green-dim);color:var(--green)}
+.b-est{font-size:9px;padding:2px 5px;border-radius:4px;font-weight:600;background:var(--blue-dim);color:var(--blue)}
+
+/* EMPTY */
+.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:50px 24px;text-align:center;color:var(--muted);gap:8px}
+.empty-icon{font-size:32px;opacity:.3}
+.empty h3{font-size:14px;font-weight:600;color:var(--text)}
+.empty p{font-size:12px;line-height:1.6;max-width:250px}
 
 /* FOOTER */
-footer { border-top: 1px solid var(--border); padding: 20px; text-align: center; font-size: 11px; color: var(--muted); line-height: 1.7; }
-footer a { color: var(--muted); text-decoration: underline; }
-
-/* VIEWS */
-.view { display: none; }
-.view.active { display: block; }
-
-/* SCROLLBAR */
-::-webkit-scrollbar { width: 6px; height: 6px; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: var(--faint); border-radius: 3px; }
+.footer{padding:10px 16px;padding-bottom:max(10px,env(safe-area-inset-bottom));text-align:center;font-size:10px;color:var(--muted);border-top:1px solid var(--border);line-height:1.7}
 </style>
 </head>
 <body>
 
-<nav>
-  <div class="nav-brand">
-    <div class="nav-logo">I</div>
-    <div class="nav-title">IBEX 35 Dividendos <span>· 2026</span></div>
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="topbar-row">
+    <div>
+      <div class="topbar-title"><em>IBEX 35</em> · Dividendos</div>
+      <div class="topbar-sub" id="topbar-sub">Datos: jun 2026 · BME · Invesgrama · Bloomberg</div>
+    </div>
+    <button class="refresh-btn" id="refresh-btn" onclick="fetchLive()">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>
+      Actualizar
+    </button>
   </div>
-  <div class="nav-tabs">
-    <button class="nav-tab active" onclick="setView('tabla')">Tabla</button>
-    <button class="nav-tab" onclick="setView('calendario')">Calendario</button>
-    <button class="nav-tab" onclick="setView('graficos')">Gráficos</button>
-  </div>
-  <div class="nav-meta">Actualizado jun 2026</div>
-</nav>
+</div>
 
-<main>
-  <div class="hero">
-    <div class="hero-row">
-      <div>
-        <h1>Dividendos <em>IBEX 35</em></h1>
-        <div class="hero-sub">Rentabilidades, fechas de pago e importes confirmados y estimados · Ejercicio 2026</div>
-      </div>
-      <div class="update-badge">⬤ Actualizado 8 jun 2026</div>
-    </div>
-    <div class="stat-grid" id="stat-grid"></div>
+<!-- API KEY SETUP -->
+<div class="api-setup" id="api-setup">
+  <div class="api-setup-row">
+    <label>API Key</label>
+    <input class="api-input" id="api-key-input" type="password" placeholder="sk-ant-api03-…" autocomplete="off" spellcheck="false">
+    <button class="api-save-btn" onclick="saveKey()">Guardar</button>
   </div>
-
-  <!-- TABLA VIEW -->
-  <div class="view active" id="view-tabla">
-    <div class="controls">
-      <div class="search-wrap">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-        <input type="text" id="search" placeholder="Buscar empresa...">
-      </div>
-      <select id="filt-sector" onchange="render()">
-        <option value="">Todos los sectores</option>
-        <option>Banca</option><option>Utilities</option><option>Energía</option>
-        <option>Consumo</option><option>Telecom</option><option>Infraestructuras</option>
-        <option>Seguros</option><option>Inmobiliario</option><option>Industria</option>
-        <option>Salud</option><option>Tecnología</option>
-      </select>
-      <select id="filt-rpd" onchange="render()">
-        <option value="">Todas las rentabilidades</option>
-        <option value="high">Alta ≥ 5%</option>
-        <option value="mid">Media 3–5%</option>
-        <option value="low">Baja &lt; 3%</option>
-        <option value="none">Sin dato</option>
-      </select>
-      <button class="filter-btn" id="btn-conf" onclick="toggleConf()">Solo confirmados</button>
-    </div>
-    <div class="legend">
-      <span class="leg"><span class="leg-line" style="background:var(--green)"></span>Confirmado (BME/CNMV)</span>
-      <span class="leg"><span class="leg-line" style="background:var(--blue)"></span>Estimado (consenso analistas)</span>
-      <span class="leg"><span style="color:var(--amber);font-size:11px">●</span>Próximo pago (≤30 días)</span>
-    </div>
-    <div class="tbl-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th style="width:30px">#</th>
-            <th data-col="company">Empresa <span class="sort-ico">↕</span></th>
-            <th data-col="sector">Sector <span class="sort-ico">↕</span></th>
-            <th class="r" data-col="amount" style="width:80px">Div/acc <span class="sort-ico">↕</span></th>
-            <th class="r" data-col="date" style="width:90px">Fecha pago <span class="sort-ico">↕</span></th>
-            <th class="r" data-col="status" style="width:90px">Estado <span class="sort-ico">↕</span></th>
-            <th class="r active" data-col="rpd" style="width:160px">Rentabilidad <span class="sort-ico">↓</span></th>
-            <th style="width:180px">Concepto</th>
-          </tr>
-        </thead>
-        <tbody id="tbody"></tbody>
-      </table>
-    </div>
+  <div class="api-hint">
+    Necesaria para buscar datos en tiempo real. Obtén tu clave gratuita en
+    <a href="https://console.anthropic.com" target="_blank">console.anthropic.com</a>.
+    Se guarda solo en este dispositivo.
   </div>
+</div>
 
-  <!-- CALENDARIO VIEW -->
-  <div class="view" id="view-calendario">
-    <div class="controls">
-      <div class="search-wrap">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-        <input type="text" id="search-cal" placeholder="Buscar empresa..." oninput="renderCal()">
-      </div>
-      <select id="filt-cal-sector" onchange="renderCal()">
-        <option value="">Todos los sectores</option>
-        <option>Banca</option><option>Utilities</option><option>Energía</option>
-        <option>Consumo</option><option>Telecom</option><option>Infraestructuras</option>
-        <option>Seguros</option><option>Inmobiliario</option><option>Industria</option>
-        <option>Salud</option><option>Tecnología</option>
-      </select>
-      <select id="filt-cal-status" onchange="renderCal()">
-        <option value="">Confirmados y estimados</option>
-        <option value="confirmed">Solo confirmados</option>
-        <option value="estimated">Solo estimados</option>
-      </select>
-    </div>
-    <div class="legend">
-      <span class="leg"><span class="leg-line" style="background:var(--green)"></span>Confirmado</span>
-      <span class="leg"><span class="leg-line" style="background:var(--blue)"></span>Estimado</span>
-    </div>
-    <div class="cal-grid" id="cal-grid"></div>
-  </div>
+<!-- TOAST -->
+<div class="toast hidden" id="toast"></div>
 
-  <!-- GRAFICOS VIEW -->
-  <div class="view" id="view-graficos">
-    <div class="chart-section">
-      <div class="section-title">Rentabilidad por dividendo</div>
-      <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:18px;margin-bottom:16px">
-        <h3 style="font-size:12px;color:var(--muted);font-weight:500;margin-bottom:14px;text-transform:uppercase;letter-spacing:0.06em">Top empresas IBEX 35 — Rent. dividendo estimada 2026 (%)</h3>
-        <div style="position:relative;height:380px"><canvas id="chart-rpd" role="img" aria-label="Gráfico de barras horizontales con rentabilidad por dividendo de empresas del IBEX 35">Rentabilidades por dividendo de las principales empresas del IBEX 35 en 2026.</canvas></div>
-      </div>
-      <div class="chart-grid">
-        <div class="chart-card">
-          <h3>Distribución por sector</h3>
-          <div style="position:relative;height:240px"><canvas id="chart-sector" role="img" aria-label="Gráfico de dona con distribución de pagos por sector">Distribución de dividendos por sector.</canvas></div>
-        </div>
-        <div class="chart-card">
-          <h3>Pagos por mes (2026)</h3>
-          <div style="position:relative;height:240px"><canvas id="chart-mes" role="img" aria-label="Gráfico de barras con número de pagos por mes">Número de dividendos pagados por mes en 2026.</canvas></div>
-        </div>
-      </div>
-    </div>
-  </div>
-</main>
+<!-- SEARCH -->
+<div class="searchbar">
+  <input class="search-input" id="search" type="search" placeholder="Buscar empresa…" autocomplete="off" autocorrect="off" spellcheck="false" oninput="renderList()">
+</div>
 
-<footer>
-  Datos orientativos. Fuentes: BME · Banco Santander Análisis / Bloomberg · Invesgrama · Estrategias de Inversión.<br>
-  No constituye asesoramiento de inversión. Rentabilidades calculadas sobre precios de cierre dic 2025 / ene 2026.
-</footer>
+<!-- STATS -->
+<div class="stats-row" id="stats-row"></div>
+
+<!-- FILTERS -->
+<div class="filters">
+  <div class="chip active" onclick="setFilter('all',this)">Todas</div>
+  <div class="chip" onclick="setFilter('high',this)">Alta ≥5%</div>
+  <div class="chip" onclick="setFilter('mid',this)">Media 3–5%</div>
+  <div class="chip" onclick="setFilter('low',this)">Baja &lt;3%</div>
+  <div class="chip" onclick="setFilter('confirmed',this)">✓ Confirmados</div>
+  <div class="chip" onclick="setFilter('soon',this)">⏰ Próximos</div>
+</div>
+
+<!-- SORT -->
+<div class="sortbar">
+  <span>Orden:</span>
+  <button class="sort-btn active" onclick="setSort('rpd',this)">Rentabilidad</button>
+  <button class="sort-btn" onclick="setSort('date',this)">Fecha pago</button>
+  <button class="sort-btn" onclick="setSort('name',this)">Nombre</button>
+</div>
+
+<div class="count-bar" id="count-bar"></div>
+<div class="list" id="list"></div>
+
+<div class="footer">
+  No constituye asesoramiento de inversión.<br>
+  Rentabilidades sobre precios de mercado vigentes en el momento de la búsqueda.
+</div>
 
 <script>
-const TODAY = new Date(2026, 5, 10);
-const MONTHS = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
-const DAYS = ["Dom","Lun","Mar","Mié","Jue","Vie","Sáb"];
-
-const SECTOR_COLOR = {Banca:"#4fa3ff",Energía:"#f5a623",Utilities:"#22d48a",Telecom:"#c084fc",Infraestructuras:"#94a3b8",Consumo:"#fb7185",Seguros:"#f472b6",Inmobiliario:"#86efac",Industria:"#94a3b8",Salud:"#f9a8d4",Tecnología:"#a78bfa"};
-const SECTOR_BG = {Banca:"rgba(79,163,255,0.1)",Energía:"rgba(245,166,35,0.1)",Utilities:"rgba(34,212,138,0.1)",Telecom:"rgba(192,132,252,0.1)",Infraestructuras:"rgba(148,163,184,0.1)",Consumo:"rgba(251,113,133,0.1)",Seguros:"rgba(244,114,182,0.1)",Inmobiliario:"rgba(134,239,172,0.1)",Industria:"rgba(148,163,184,0.1)",Salud:"rgba(249,168,212,0.1)",Tecnología:"rgba(167,139,250,0.1)"};
-
-const DATA = [
-  {company:"Enagás",sector:"Utilities",amount:0.40,amountStr:"0,40 €",date:"2026-12-15",rpd:6.87,status:"estimated",desc:"Dividendo 2026"},
-  {company:"Logista",sector:"Consumo",amount:0.56,amountStr:"0,56 €",date:"2026-08-15",rpd:6.96,status:"estimated",desc:"Dividendo anual 2025"},
-  {company:"Mapfre",sector:"Seguros",amount:0.11,amountStr:"0,11 €",date:"2026-05-22",rpd:6.11,status:"confirmed",desc:"Dividendo complementario 2025"},
-  {company:"Endesa",sector:"Utilities",amount:0.84,amountStr:"0,84 €",date:"2026-06-22",rpd:6.22,status:"estimated",desc:"Dividendo complementario 2025"},
-  {company:"Naturgy",sector:"Energía",amount:0.57,amountStr:"0,57 €",date:"2026-04-06",rpd:6.04,status:"estimated",desc:"Dividendo a cuenta 2025"},
-  {company:"Neinor Homes",sector:"Inmobiliario",amount:null,amountStr:"—",date:null,rpd:5.88,status:"estimated",desc:"Pendiente confirmación"},
-  {company:"Viscofan",sector:"Consumo",amount:0.76,amountStr:"0,76 €",date:"2026-06-03",rpd:5.71,status:"confirmed",desc:"Dividendo 2025"},
-  {company:"Redeia (REE)",sector:"Utilities",amount:0.22,amountStr:"0,22 €",date:"2026-01-21",rpd:5.42,status:"confirmed",desc:"Dividendo a cuenta 2025"},
-  {company:"Colonial SFL",sector:"Inmobiliario",amount:0.33,amountStr:"0,33 €",date:"2026-06-16",rpd:4.54,status:"estimated",desc:"Dividendo único 2025"},
-  {company:"Repsol",sector:"Energía",amount:0.50,amountStr:"0,50 €",date:"2026-01-21",rpd:4.83,status:"confirmed",desc:"Dividendo a cuenta 2025"},
-  {company:"Aena",sector:"Infraestructuras",amount:1.09,amountStr:"1,09 €",date:"2026-04-23",rpd:4.62,status:"confirmed",desc:"Dividendo único 2025"},
-  {company:"Bankinter",sector:"Banca",amount:0.61,amountStr:"0,61 €",date:"2026-03-31",rpd:4.30,status:"confirmed",desc:"Dividendo complementario 2025"},
-  {company:"CaixaBank",sector:"Banca",amount:0.137,amountStr:"0,137 €",date:"2026-11-15",rpd:4.21,status:"estimated",desc:"Dividendo a cuenta 2026"},
-  {company:"Telefónica",sector:"Telecom",amount:0.15,amountStr:"0,15 €",date:"2026-06-16",rpd:4.11,status:"confirmed",desc:"2.º plazo dividendo 2025"},
-  {company:"Inditex",sector:"Consumo",amount:0.89,amountStr:"0,89 €",date:"2026-04-29",rpd:3.79,status:"confirmed",desc:"Dividendo complementario 2025"},
-  {company:"Fluidra",sector:"Industria",amount:0.34,amountStr:"0,34 €",date:"2026-06-16",rpd:3.77,status:"estimated",desc:"Dividendo 2025"},
-  {company:"Iberdrola",sector:"Utilities",amount:0.43,amountStr:"~0,43 €",date:"2026-07-15",rpd:3.74,status:"estimated",desc:"Dividendo a cuenta 2026"},
-  {company:"Unicaja",sector:"Banca",amount:0.065,amountStr:"0,065 €",date:"2026-05-20",rpd:3.46,status:"estimated",desc:"Dividendo 2025"},
-  {company:"BBVA",sector:"Banca",amount:0.92,amountStr:"0,92 €",date:"2026-11-15",rpd:3.35,status:"estimated",desc:"Dividendo ordinario 2026"},
-  {company:"Banco Santander",sector:"Banca",amount:0.12,amountStr:"~0,12 €",date:"2026-10-15",rpd:3.00,status:"estimated",desc:"Dividendo a cuenta 2026"},
-  {company:"Puig Brands",sector:"Consumo",amount:0.41,amountStr:"0,41 €",date:"2026-06-09",rpd:2.98,status:"estimated",desc:"Dividendo 2025"},
-  {company:"Cellnex Telecom",sector:"Telecom",amount:0.371,amountStr:"0,371 €",date:"2026-06-10",rpd:2.67,status:"estimated",desc:"Dividendo 2025"},
-  {company:"Acciona",sector:"Infraestructuras",amount:5.65,amountStr:"5,65 €",date:"2026-07-09",rpd:2.66,status:"confirmed",desc:"Dividendo único 2025"},
-  {company:"Amadeus",sector:"Tecnología",amount:1.54,amountStr:"1,54 €",date:"2026-07-10",rpd:2.65,status:"estimated",desc:"Dividendo complementario 2025"},
-  {company:"Sacyr",sector:"Infraestructuras",amount:null,amountStr:"—",date:null,rpd:2.46,status:"estimated",desc:"Pendiente confirmación"},
-  {company:"Meliá Hotels",sector:"Consumo",amount:0.09,amountStr:"0,09 €",date:"2026-07-15",rpd:2.43,status:"estimated",desc:"Dividendo 2025"},
-  {company:"ACS",sector:"Infraestructuras",amount:1.55,amountStr:"~1,55 €",date:"2026-06-20",rpd:2.17,status:"estimated",desc:"Dividendo complementario 2025"},
-  {company:"ArcelorMittal",sector:"Industria",amount:0.52,amountStr:"~0,52 €",date:"2026-06-10",rpd:2.01,status:"confirmed",desc:"Dividendo trimestral (USD)"},
-  {company:"Almirall",sector:"Salud",amount:0.187,amountStr:"0,187 €",date:"2026-05-14",rpd:2.11,status:"confirmed",desc:"Dividendo único 2025"},
-  {company:"Grifols",sector:"Salud",amount:null,amountStr:"—",date:null,rpd:1.92,status:"estimated",desc:"Pendiente confirmación"},
-  {company:"Ferrovial",sector:"Infraestructuras",amount:0.33,amountStr:"0,33 €",date:"2026-05-10",rpd:1.46,status:"confirmed",desc:"Dividendo 2025"},
-  {company:"Rovi",sector:"Salud",amount:0.96,amountStr:"0,96 €",date:"2026-07-20",rpd:1.14,status:"estimated",desc:"Dividendo 2025"},
-  {company:"IAG",sector:"Infraestructuras",amount:0.053,amountStr:"0,053 €",date:"2026-11-15",rpd:null,status:"estimated",desc:"Dividendo 2026"},
-  {company:"Indra",sector:"Tecnología",amount:0.35,amountStr:"~0,35 €",date:"2026-07-15",rpd:0.46,status:"estimated",desc:"Dividendo complementario 2025"},
-  {company:"Acciona Energía",sector:"Energía",amount:0.03,amountStr:"0,03 €",date:"2026-06-18",rpd:null,status:"confirmed",desc:"Dividendo único 2025 (fuerte recorte)"},
-  {company:"Solaria",sector:"Energía",amount:null,amountStr:"—",date:null,rpd:0,status:"estimated",desc:"No paga dividendo"},
-  {company:"Banco Sabadell",sector:"Banca",amount:0.75,amountStr:"0,75 €",date:"2026-03-25",rpd:null,status:"estimated",desc:"Ord. + extraordinario TSB"},
-  {company:"Acerinox",sector:"Industria",amount:0.62,amountStr:"0,62 €",date:"2026-07-17",rpd:null,status:"confirmed",desc:"Dividendo complementario 2025"},
-  {company:"Naturgy 2.º",sector:"Energía",amount:0.30,amountStr:"~0,30 €",date:"2026-09-15",rpd:null,status:"estimated",desc:"Dividendo a cuenta 2026"},
-  {company:"Bankinter (dic)",sector:"Banca",amount:0.307,amountStr:"~0,307 €",date:"2026-12-15",rpd:null,status:"estimated",desc:"2.º dividendo a cuenta 2026"},
+// ─────────────────────────────────────────────────────────────────────────────
+// DATOS ESTÁTICOS — fuente: BME · Invesgrama · Bloomberg · jun 2026
+// Se sobreescriben al pulsar "Actualizar" si hay API key configurada
+// ─────────────────────────────────────────────────────────────────────────────
+const STATIC_DATA = [
+  {company:"Logista",          div:"0,56 €", date:"2026-08-15", rpd:6.96, status:"estimated"},
+  {company:"Enagás",           div:"0,40 €", date:"2026-12-15", rpd:6.87, status:"estimated"},
+  {company:"Endesa",           div:"0,84 €", date:"2026-06-22", rpd:6.22, status:"estimated"},
+  {company:"Mapfre",           div:"0,11 €", date:"2026-05-22", rpd:6.11, status:"confirmed"},
+  {company:"Naturgy",          div:"0,57 €", date:"2026-04-06", rpd:6.04, status:"estimated"},
+  {company:"Neinor Homes",     div:"—",      date:null,         rpd:5.88, status:"estimated"},
+  {company:"Viscofan",         div:"0,76 €", date:"2026-06-03", rpd:5.71, status:"confirmed"},
+  {company:"Redeia (REE)",     div:"0,22 €", date:"2026-01-21", rpd:5.42, status:"confirmed"},
+  {company:"Colonial SFL",     div:"0,33 €", date:"2026-06-16", rpd:4.54, status:"estimated"},
+  {company:"Aena",             div:"1,09 €", date:"2026-04-23", rpd:4.62, status:"confirmed"},
+  {company:"Repsol",           div:"0,50 €", date:"2026-01-21", rpd:4.83, status:"confirmed"},
+  {company:"Bankinter",        div:"0,61 €", date:"2026-03-31", rpd:4.30, status:"confirmed"},
+  {company:"CaixaBank",        div:"0,137 €",date:"2026-11-15", rpd:4.21, status:"estimated"},
+  {company:"Telefónica",       div:"0,15 €", date:"2026-06-16", rpd:4.11, status:"confirmed"},
+  {company:"Inditex",          div:"0,89 €", date:"2026-04-29", rpd:3.79, status:"confirmed"},
+  {company:"Fluidra",          div:"0,34 €", date:"2026-06-16", rpd:3.77, status:"estimated"},
+  {company:"Iberdrola",        div:"~0,43 €",date:"2026-07-15", rpd:3.74, status:"estimated"},
+  {company:"Unicaja",          div:"0,065 €",date:"2026-05-20", rpd:3.46, status:"estimated"},
+  {company:"BBVA",             div:"0,92 €", date:"2026-11-15", rpd:3.35, status:"estimated"},
+  {company:"Banco Santander",  div:"~0,12 €",date:"2026-10-15", rpd:3.00, status:"estimated"},
+  {company:"Puig Brands",      div:"0,41 €", date:"2026-06-09", rpd:2.98, status:"estimated"},
+  {company:"Cellnex Telecom",  div:"0,371 €",date:"2026-06-10", rpd:2.67, status:"estimated"},
+  {company:"Acciona",          div:"5,65 €", date:"2026-07-09", rpd:2.66, status:"confirmed"},
+  {company:"Amadeus",          div:"1,54 €", date:"2026-07-10", rpd:2.65, status:"estimated"},
+  {company:"Sacyr",            div:"—",      date:null,         rpd:2.46, status:"estimated"},
+  {company:"Meliá Hotels",     div:"0,09 €", date:"2026-07-15", rpd:2.43, status:"estimated"},
+  {company:"ArcelorMittal",    div:"~0,52 €",date:"2026-06-10", rpd:2.01, status:"confirmed"},
+  {company:"Almirall",         div:"0,187 €",date:"2026-05-14", rpd:2.11, status:"confirmed"},
+  {company:"ACS",              div:"~1,55 €",date:"2026-06-20", rpd:2.17, status:"estimated"},
+  {company:"Grifols",          div:"—",      date:null,         rpd:1.92, status:"estimated"},
+  {company:"Ferrovial",        div:"0,33 €", date:"2026-05-10", rpd:1.46, status:"confirmed"},
+  {company:"Rovi",             div:"0,96 €", date:"2026-07-20", rpd:1.14, status:"estimated"},
+  {company:"IAG",              div:"0,053 €",date:"2026-11-15", rpd:null,  status:"estimated"},
+  {company:"Indra",            div:"~0,35 €",date:"2026-07-15", rpd:0.46, status:"estimated"},
+  {company:"Acerinox",         div:"0,62 €", date:"2026-07-17", rpd:null,  status:"confirmed"},
+  {company:"Acciona Energía",  div:"0,03 €", date:"2026-06-18", rpd:null,  status:"confirmed"},
+  {company:"Banco Sabadell",   div:"0,75 €", date:"2026-03-25", rpd:null,  status:"estimated"},
+  {company:"Solaria",          div:"—",      date:null,         rpd:null,  status:"estimated"},
+  {company:"Merlín Properties",div:"—",      date:null,         rpd:null,  status:"estimated"},
 ];
 
-let sortCol='rpd', sortDir=-1, onlyConf=false;
+const TODAY = new Date();
+const MONTHS = ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
 
-function rpdCls(v){if(v===null||v===undefined)return'rpd-none';if(v>=5)return'rpd-high';if(v>=3)return'rpd-mid';return'rpd-low';}
-function barColor(v){if(!v)return'#3a3f52';if(v>=5)return'#22d48a';if(v>=3)return'#4fa3ff';return'#7a7f94';}
-function fmtDate(s){if(!s)return'—';const d=new Date(s);return`${d.getDate()} ${MONTHS[d.getMonth()].slice(0,3)} ${d.getFullYear()}`;}
-function dateCls(s){if(!s)return'date-cell';const d=new Date(s);const diff=(d-TODAY)/86400000;if(diff<0)return'date-cell past';if(diff<=30)return'date-cell soon';return'date-cell';}
+let DATA = [...STATIC_DATA];
+let activeFilter = 'all';
+let activeSort = 'rpd';
+let sortDir = -1;
 
-function renderStats(rows){
-  const valid=rows.filter(r=>r.rpd>0);
-  const avg=valid.length?(valid.reduce((a,b)=>a+b.rpd,0)/valid.length).toFixed(2):'—';
-  const hi=valid.filter(r=>r.rpd>=5).length;
-  const conf=DATA.filter(r=>r.status==='confirmed').length;
-  document.getElementById('stat-grid').innerHTML=`
-    <div class="stat-card"><div class="s-lbl">Empresas</div><div class="s-val">${DATA.length}</div><div class="s-sub">en el IBEX 35</div></div>
-    <div class="stat-card"><div class="s-lbl">Rent. media</div><div class="s-val s-green">${avg}%</div><div class="s-sub">ejercicio 2026</div></div>
-    <div class="stat-card"><div class="s-lbl">Rent. ≥ 5%</div><div class="s-val s-blue">${hi}</div><div class="s-sub">empresas destacadas</div></div>
-    <div class="stat-card"><div class="s-lbl">Confirmados</div><div class="s-val s-amber">${conf}</div><div class="s-sub">por BME / CNMV</div></div>`;
+// ─── API KEY ──────────────────────────────────────────────────────────────────
+function loadKey() {
+  return localStorage.getItem('ibex_apikey') || '';
+}
+function saveKey() {
+  const v = document.getElementById('api-key-input').value.trim();
+  if (!v) return;
+  localStorage.setItem('ibex_apikey', v);
+  document.getElementById('api-setup').style.display = 'none';
+  showToast('done', '✓ API key guardada. Pulsa Actualizar para buscar datos en tiempo real.');
+}
+function initKeyUI() {
+  const k = loadKey();
+  if (k) {
+    document.getElementById('api-key-input').value = k;
+    document.getElementById('api-setup').style.display = 'none';
+  }
 }
 
-function render(){
-  const q=document.getElementById('search').value.toLowerCase();
-  const fs=document.getElementById('filt-sector').value;
-  const fr=document.getElementById('filt-rpd').value;
+// ─── TOAST ────────────────────────────────────────────────────────────────────
+let toastTimer;
+function showToast(type, msg, persist) {
+  const el = document.getElementById('toast');
+  clearTimeout(toastTimer);
+  el.className = 'toast ' + type;
+  el.innerHTML = type === 'loading'
+    ? `<div class="tspin"></div><span>${msg}</span>`
+    : `<span>${msg}</span>`;
+  if (!persist) toastTimer = setTimeout(() => { el.className = 'toast hidden'; }, 4000);
+}
+function hideToast() {
+  document.getElementById('toast').className = 'toast hidden';
+}
 
-  let rows=DATA.filter(r=>{
-    if(q&&!r.company.toLowerCase().includes(q))return false;
-    if(fs&&r.sector!==fs)return false;
-    if(onlyConf&&r.status!=='confirmed')return false;
-    if(fr==='high'&&!(r.rpd>=5))return false;
-    if(fr==='mid'&&!(r.rpd>=3&&r.rpd<5))return false;
-    if(fr==='low'&&!(r.rpd!==null&&r.rpd<3&&r.rpd>0))return false;
-    if(fr==='none'&&(r.rpd!==null&&r.rpd!==undefined&&r.rpd>0))return false;
+// ─── LIVE FETCH ───────────────────────────────────────────────────────────────
+async function fetchLive() {
+  const key = loadKey();
+  if (!key) {
+    document.getElementById('api-setup').style.display = 'flex';
+    document.getElementById('api-key-input').focus();
+    showToast('error', 'Introduce tu API key de Anthropic para buscar datos en tiempo real.');
+    return;
+  }
+
+  const btn = document.getElementById('refresh-btn');
+  btn.disabled = true;
+  btn.classList.add('loading');
+  showToast('loading', 'Buscando datos actualizados en internet…', true);
+
+  const todayStr = TODAY.toLocaleDateString('es-ES', {day:'2-digit', month:'long', year:'numeric'});
+
+  const system = `Eres un extractor de datos financieros. Devuelve ÚNICAMENTE un objeto JSON válido, sin texto previo, sin bloques de código, sin markdown.
+
+Estructura exacta:
+{
+  "updated": "fecha hora en español",
+  "data": [
+    {
+      "company": "Nombre empresa",
+      "div": "importe en formato español p.ej. 0,50 €",
+      "date": "YYYY-MM-DD o null",
+      "rpd": número decimal o null,
+      "status": "confirmed o estimated"
+    }
+  ]
+}
+
+Reglas:
+- rpd: rentabilidad por dividendo anual en porcentaje como número (ej: 4.5), o null
+- date: fecha exacta de pago en formato YYYY-MM-DD, o null si no se conoce
+- status: "confirmed" si hay comunicación oficial BME/CNMV, "estimated" si es estimación de analistas
+- Incluye TODAS las empresas del IBEX 35 con dividendo en 2026
+- Hoy es ${todayStr}`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': key,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true',
+      },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-6',
+        max_tokens: 4000,
+        system,
+        tools: [{ type: 'web_search_20250305', name: 'web_search' }],
+        messages: [{
+          role: 'user',
+          content: `Busca en internet los dividendos más actualizados del IBEX 35 para 2026. Consulta fuentes como invesgrama.com, estrategiasdeinversion.com, bolsamania.com, eleconomista.es y BME (bolsasymercados.es). Extrae para cada empresa del IBEX 35: importe del dividendo, fecha exacta de pago, rentabilidad por dividendo (%) y si está confirmado o es estimación. Devuelve el JSON. Hoy es ${todayStr}.`
+        }]
+      })
+    });
+
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.error?.message || `Error HTTP ${res.status}`);
+    }
+
+    const apiResp = await res.json();
+    const text = apiResp.content
+      .filter(b => b.type === 'text')
+      .map(b => b.text)
+      .join('\n');
+
+    let parsed = null;
+    try { parsed = JSON.parse(text.trim()); } catch {
+      const m = text.match(/\{[\s\S]*\}/);
+      if (m) try { parsed = JSON.parse(m[0]); } catch {}
+    }
+
+    if (!parsed?.data?.length) throw new Error('No se pudieron extraer datos. Intenta de nuevo.');
+
+    // Merge: keep static fields as fallback, overwrite with fresh data
+    DATA = parsed.data
+      .filter(d => d?.company)
+      .map(d => ({
+        company: d.company,
+        div:     d.div    || '—',
+        date:    d.date   || null,
+        rpd:     typeof d.rpd === 'number' ? d.rpd : null,
+        status:  d.status || 'estimated',
+      }));
+
+    const now = new Date();
+    const t = now.toLocaleTimeString('es-ES', {hour:'2-digit', minute:'2-digit'});
+    document.getElementById('topbar-sub').textContent = `Actualizado ${t} · ${DATA.length} empresas`;
+
+    hideToast();
+    showToast('done', `✓ ${DATA.length} empresas actualizadas · ${t}`);
+    renderStats();
+    renderList();
+
+  } catch(e) {
+    showToast('error', '✕ ' + e.message);
+  } finally {
+    btn.disabled = false;
+    btn.classList.remove('loading');
+  }
+}
+
+// ─── HELPERS ──────────────────────────────────────────────────────────────────
+function fmtDate(s) {
+  if (!s) return '—';
+  const d = new Date(s + 'T12:00:00');
+  return `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+}
+function dateCls(s) {
+  if (!s) return '';
+  const diff = (new Date(s + 'T12:00:00') - TODAY) / 86400000;
+  if (diff < 0) return 'past';
+  if (diff <= 30) return 'soon';
+  return '';
+}
+function rpdCls(v) {
+  if (v === null || v === undefined) return 'none';
+  if (v >= 5) return 'high';
+  if (v >= 3) return 'mid';
+  return 'low';
+}
+
+// ─── FILTER / SORT ────────────────────────────────────────────────────────────
+function setFilter(f, el) {
+  activeFilter = f;
+  document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  renderList();
+}
+function setSort(s, el) {
+  if (activeSort === s) sortDir *= -1;
+  else { activeSort = s; sortDir = s === 'date' ? 1 : -1; }
+  document.querySelectorAll('.sort-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  renderList();
+}
+
+// ─── STATS ────────────────────────────────────────────────────────────────────
+function renderStats() {
+  const valid = DATA.filter(r => r.rpd > 0);
+  const avg = valid.length ? (valid.reduce((a,b) => a+b.rpd, 0)/valid.length).toFixed(1) : '—';
+  const hi  = valid.filter(r => r.rpd >= 5).length;
+  document.getElementById('stats-row').innerHTML = `
+    <div class="stat-cell"><div class="sv" style="color:var(--text)">${DATA.length}</div><div class="sl">Empresas</div></div>
+    <div class="stat-cell"><div class="sv" style="color:var(--green)">${avg}%</div><div class="sl">Rent. media</div></div>
+    <div class="stat-cell"><div class="sv" style="color:var(--blue)">${hi}</div><div class="sl">≥ 5% rent.</div></div>`;
+}
+
+// ─── LIST ─────────────────────────────────────────────────────────────────────
+function renderList() {
+  const q = document.getElementById('search').value.toLowerCase().trim();
+
+  let rows = DATA.filter(r => {
+    if (q && !r.company.toLowerCase().includes(q)) return false;
+    if (activeFilter === 'high'      && !(r.rpd >= 5))              return false;
+    if (activeFilter === 'mid'       && !(r.rpd >= 3 && r.rpd < 5)) return false;
+    if (activeFilter === 'low'       && !(r.rpd > 0 && r.rpd < 3))  return false;
+    if (activeFilter === 'confirmed' && r.status !== 'confirmed')    return false;
+    if (activeFilter === 'soon') {
+      if (!r.date) return false;
+      const diff = (new Date(r.date+'T12:00:00') - TODAY) / 86400000;
+      if (diff < 0 || diff > 30) return false;
+    }
     return true;
   });
 
-  rows.sort((a,b)=>{
-    const map={rpd:r=>r.rpd??-999,amount:r=>r.amount??-999,date:r=>r.date||'9999',status:r=>r.status,company:r=>r.company,sector:r=>r.sector};
-    const av=map[sortCol](a), bv=map[sortCol](b);
-    if(typeof av==='string')return sortDir*av.localeCompare(bv);
-    return sortDir*(av-bv);
+  rows.sort((a, b) => {
+    if (activeSort === 'rpd')  return sortDir * ((a.rpd ?? -999) - (b.rpd ?? -999));
+    if (activeSort === 'date') return sortDir * ((a.date || '9999').localeCompare(b.date || '9999'));
+    if (activeSort === 'name') return sortDir * a.company.localeCompare(b.company, 'es');
+    return 0;
   });
 
-  renderStats(rows);
+  document.getElementById('count-bar').textContent =
+    rows.length === DATA.length
+      ? `${rows.length} empresas`
+      : `${rows.length} de ${DATA.length} empresas`;
 
-  const tb=document.getElementById('tbody');
-  if(!rows.length){tb.innerHTML='<tr><td colspan="8" class="no-res">Sin resultados para ese filtro.</td></tr>';return;}
-  tb.innerHTML=rows.map((r,i)=>{
-    const bw=r.rpd?Math.min(100,(r.rpd/8)*100).toFixed(1):0;
-    const rpdStr=r.rpd>0?r.rpd.toFixed(2)+'%':'—';
-    return`<tr class="${r.status}">
-      <td class="idx-cell r">${i+1}</td>
-      <td><div class="co-name">${r.company}</div><div class="co-sub">${r.desc}</div></td>
-      <td><span class="sec-badge" style="background:${SECTOR_BG[r.sector]};color:${SECTOR_COLOR[r.sector]}">${r.sector}</span></td>
-      <td class="r amt-cell">${r.amountStr}</td>
-      <td class="r"><span class="${dateCls(r.date)}">${fmtDate(r.date)}</span></td>
-      <td class="r"><span class="st-badge ${r.status==='confirmed'?'st-conf':'st-est'}">${r.status==='confirmed'?'✓ Conf.':'~ Est.'}</span></td>
-      <td class="r"><div class="rpd-wrap"><div class="bar-track"><div class="bar-fill" style="width:${bw}%;background:${barColor(r.rpd||0)}"></div></div><span class="rpd-val ${rpdCls(r.rpd)}">${rpdStr}</span></div></td>
-      <td style="font-size:11px;color:#7a7f94">${r.desc}</td>
-    </tr>`;
-  }).join('');
-}
+  const list = document.getElementById('list');
+  if (!rows.length) {
+    list.innerHTML = `<div class="empty"><div class="empty-icon">🔍</div><h3>Sin resultados</h3><p>No hay empresas con ese filtro.</p></div>`;
+    return;
+  }
 
-function toggleConf(){
-  onlyConf=!onlyConf;
-  document.getElementById('btn-conf').classList.toggle('on',onlyConf);
-  render();
-}
-
-document.getElementById('search').addEventListener('input',render);
-document.querySelectorAll('thead th[data-col]').forEach(th=>{
-  th.addEventListener('click',()=>{
-    const c=th.dataset.col;
-    if(sortCol===c)sortDir*=-1;else{sortCol=c;sortDir=-1;}
-    document.querySelectorAll('thead th').forEach(t=>{t.classList.remove('active');const ic=t.querySelector('.sort-ico');if(ic)ic.textContent='↕';});
-    th.classList.add('active');
-    const ico=th.querySelector('.sort-ico');
-    if(ico)ico.textContent=sortDir===-1?'↓':'↑';
-    render();
-  });
-});
-
-function renderCal(){
-  const q=document.getElementById('search-cal').value.toLowerCase();
-  const fs=document.getElementById('filt-cal-sector').value;
-  const fst=document.getElementById('filt-cal-status').value;
-
-  let rows=DATA.filter(r=>{
-    if(!r.date)return false;
-    if(q&&!r.company.toLowerCase().includes(q))return false;
-    if(fs&&r.sector!==fs)return false;
-    if(fst&&r.status!==fst)return false;
-    return true;
-  });
-
-  const byMonth={};
-  rows.forEach(r=>{
-    const d=new Date(r.date);
-    const k=d.getFullYear()*100+d.getMonth();
-    if(!byMonth[k]){byMonth[k]={year:d.getFullYear(),month:d.getMonth(),items:[]};}
-    byMonth[k].items.push(r);
-  });
-
-  const cal=document.getElementById('cal-grid');
-  const keys=Object.keys(byMonth).sort((a,b)=>a-b);
-  if(!keys.length){cal.innerHTML='<div class="no-res">Sin resultados.</div>';return;}
-
-  cal.innerHTML=keys.map(k=>{
-    const mb=byMonth[k];
-    const isPast=mb.year<TODAY.getFullYear()||(mb.year===TODAY.getFullYear()&&mb.month<TODAY.getMonth());
-    const isCur=mb.year===TODAY.getFullYear()&&mb.month===TODAY.getMonth();
-    const cls=isPast?'month-past':isCur?'month-current':'';
-    const items=mb.items.sort((a,b)=>a.date.localeCompare(b.date));
-    return`<div class="month-block ${cls}">
-      <div class="month-dot"></div>
-      <div class="month-lbl">${MONTHS[mb.month]} ${mb.year}</div>
-      <div class="cal-cards">${items.map(r=>{
-        const d=new Date(r.date);
-        return`<div class="cal-card ${r.status}">
-          <div class="cal-date">${d.getDate()} ${MONTHS[d.getMonth()].slice(0,3)}<br><span style="font-size:9px;opacity:0.6">${DAYS[d.getDay()]}</span></div>
-          <div class="cal-co">${r.company}<br><span style="font-size:9px;color:#7a7f94">${r.sector}</span></div>
-          <div class="cal-desc">${r.desc}</div>
-          <div class="cal-amt">${r.amountStr}</div>
-          <span class="st-badge ${r.status==='confirmed'?'st-conf':'st-est'}">${r.status==='confirmed'?'✓':'~'}</span>
-        </div>`;
-      }).join('')}</div>
+  list.innerHTML = rows.map(r => {
+    const dc  = dateCls(r.date);
+    const rc  = rpdCls(r.rpd);
+    const rpdStr = r.rpd > 0 ? r.rpd.toFixed(2) + '%' : '—';
+    const dateLbl = dc === 'soon' ? `⏰ ${fmtDate(r.date)}` : fmtDate(r.date);
+    const badge = r.status === 'confirmed'
+      ? `<span class="b-conf">✓ Conf.</span>`
+      : `<span class="b-est">~ Est.</span>`;
+    return `<div class="row">
+      <div class="row-left">
+        <div class="row-company">${r.company}</div>
+        <div class="row-meta">
+          <span class="row-date ${dc}">${dateLbl}</span>
+          ${r.div && r.div !== '—' ? `<span class="row-div">· ${r.div}</span>` : ''}
+        </div>
+      </div>
+      <div class="row-right">
+        <div class="rpd ${rc}">${rpdStr}</div>
+        <div class="badge-row">${badge}</div>
+      </div>
     </div>`;
   }).join('');
 }
 
-function renderCharts(){
-  const valid=DATA.filter(r=>r.rpd>0).sort((a,b)=>b.rpd-a.rpd).slice(0,20);
-
-  const isDark=true;
-  const gridColor='rgba(255,255,255,0.06)';
-  const tickColor='#7a7f94';
-
-  Chart.defaults.color=tickColor;
-  Chart.defaults.borderColor=gridColor;
-
-  new Chart(document.getElementById('chart-rpd'),{
-    type:'bar',
-    data:{
-      labels:valid.map(r=>r.company),
-      datasets:[{
-        label:'Rent. dividendo (%)',
-        data:valid.map(r=>r.rpd),
-        backgroundColor:valid.map(r=>r.rpd>=5?'rgba(34,212,138,0.75)':r.rpd>=3?'rgba(79,163,255,0.7)':'rgba(122,127,148,0.5)'),
-        borderColor:valid.map(r=>r.rpd>=5?'#22d48a':r.rpd>=3?'#4fa3ff':'#7a7f94'),
-        borderWidth:1,
-        borderRadius:4,
-      }]
-    },
-    options:{
-      indexAxis:'y',
-      responsive:true,
-      maintainAspectRatio:false,
-      plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+c.raw.toFixed(2)+'%'}}},
-      scales:{
-        x:{grid:{color:gridColor},ticks:{color:tickColor,callback:v=>v+'%'},max:8},
-        y:{grid:{display:false},ticks:{color:'#e8eaf0',font:{size:11}}}
-      }
-    }
-  });
-
-  const sectorCount={};
-  DATA.filter(r=>r.date).forEach(r=>{sectorCount[r.sector]=(sectorCount[r.sector]||0)+1;});
-  const sLabels=Object.keys(sectorCount);
-  const sData=sLabels.map(s=>sectorCount[s]);
-  const sColors=sLabels.map(s=>SECTOR_COLOR[s]||'#94a3b8');
-
-  new Chart(document.getElementById('chart-sector'),{
-    type:'doughnut',
-    data:{labels:sLabels,datasets:[{data:sData,backgroundColor:sColors.map(c=>c+'bb'),borderColor:sColors,borderWidth:1}]},
-    options:{responsive:true,maintainAspectRatio:false,cutout:'60%',plugins:{legend:{position:'right',labels:{boxWidth:10,font:{size:10},color:'#7a7f94'}}}}
-  });
-
-  const mesCount=Array(12).fill(0);
-  DATA.filter(r=>r.date).forEach(r=>{const m=new Date(r.date).getMonth();mesCount[m]++;});
-  const mesLabels=MONTHS.map(m=>m.slice(0,3));
-
-  new Chart(document.getElementById('chart-mes'),{
-    type:'bar',
-    data:{
-      labels:mesLabels,
-      datasets:[{label:'Pagos',data:mesCount,backgroundColor:mesCount.map((_,i)=>i===5?'rgba(34,212,138,0.8)':'rgba(79,163,255,0.5)'),borderColor:mesCount.map((_,i)=>i===5?'#22d48a':'#4fa3ff'),borderWidth:1,borderRadius:4}]
-    },
-    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{color:tickColor,font:{size:10}}},y:{grid:{color:gridColor},ticks:{color:tickColor,stepSize:1}}}}
-  });
-}
-
-let chartsBuilt=false;
-function setView(v){
-  document.querySelectorAll('.view').forEach(el=>el.classList.remove('active'));
-  document.querySelectorAll('.nav-tab').forEach(el=>el.classList.remove('active'));
-  document.getElementById('view-'+v).classList.add('active');
-  document.querySelectorAll('.nav-tab').forEach(el=>{if(el.textContent.toLowerCase().includes(v.slice(0,3)))el.classList.add('active');});
-  if(v==='graficos'&&!chartsBuilt){renderCharts();chartsBuilt=true;}
-  if(v==='calendario')renderCal();
-}
-
-render();
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+initKeyUI();
+renderStats();
+renderList();
 </script>
 </body>
 </html>
